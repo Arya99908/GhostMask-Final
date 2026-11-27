@@ -1,0 +1,5 @@
+.taste-skill/
+shots/
+site-dist/
+.vercel/
+.env*
