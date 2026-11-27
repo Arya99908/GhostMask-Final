@@ -160,8 +160,8 @@
   <section class="hero hero--triptych" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="span-3">
-        <h1 id="hero-h">Local AI review for Chrome</h1>
-        <p class="hero__lead">Inspect what a local model receives, mask private regions offline, and approve values before insertion. Built for version 0.2.</p>
+        <h1 id="hero-h">Inspect what AI sees before it leaves.</h1>
+        <p class="hero__lead">Mask private pixels offline, review the exact outbound JSON, and approve form insertions with ephemeral tokens. Built for GhostMask 0.2.</p>
       </div>
       <div class="ly-collage span-6 start-4" role="img" aria-label="GhostMask selective masking, offline OCR redaction, and reviewed field approval views">
         <div class="ly-collage__set is-on">
@@ -215,7 +215,7 @@
   <section class="section" id="workspace" style="--h: 1" aria-labelledby="workspace-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="workspace-h">GhostMask sanitized capture review. <span class="muted">Inspect masks before a local model runs.</span></h2>
+        <h2 id="workspace-h">Review every mask and token first. <span class="muted">Nothing reaches a model until you approve the exact payload.</span></h2>
       </div>
       <div class="ui ui-panel ui-win" data-ui="window" data-open="Captured" data-work="Masking" data-done="Approved">
           <div class="ui-win__bar">
@@ -247,12 +247,12 @@
   <section class="section ground-surface bg-halo" id="features" style="--h: 2" aria-labelledby="features-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="features-h">GhostMask controls that keep you in charge. <span class="muted">Detection is imperfect, so you review first.</span></h2>
+        <h2 id="features-h">Controls built for an untrusted page. <span class="muted">Detection is imperfect, so you verify both image and text.</span></h2>
       </div>
       <div class="grid">
         <article class="card card--open m-nolift span-6">
-          <h3>GhostMask capture and OCR modes</h3>
-          <p>Switch between Selective and Strict modes, run offline English OCR, and draw extra masks over sensitive pixels before export.</p>
+          <h3>Selective &amp; strict redaction</h3>
+          <p>Keep public context with offline English OCR and draw-to-mask regions, or switch to Strict mode to hide all pixels and text.</p>
           <div class="panel" data-fx="fluted-glass" data-fx-seed="11">
             <div class="stage">
               <div class="at-corner" style="--ax: 24px; --ay: 24px; width: 380px;">
@@ -276,8 +276,8 @@
         </article>
 
         <article class="card card--open m-nolift span-6">
-          <h3>GhostMask field approval</h3>
-          <p>Inspect the exact payload, request a proposal, and approve values for chosen fields. GhostMask never clicks Submit.</p>
+          <h3>Scoped token approval</h3>
+          <p>Inspect the exact serialized payload, request a proposal, and confirm single or batch insertions locally. GhostMask never clicks Submit.</p>
           <div class="panel" data-fx="fluted-glass" data-fx-seed="22">
             <div class="stage">
               <div class="at-right" style="--ax: 28px; --ay: 24px; width: 340px;">
@@ -339,8 +339,8 @@
         </article>
 
         <article class="card card--open m-nolift span-6">
-          <h3>GhostMask ephemeral session state</h3>
-          <p>Closing, reloading, or clicking Abort clears local observations and approvals. No secret vault is persisted to disk.</p>
+          <h3>Ephemeral memory-only state</h3>
+          <p>Closing, reloading, or clicking Abort discards local observations, raw screenshots, and tokens immediately. Zero secret vault on disk.</p>
           <div class="panel" data-fx="fluted-glass" data-fx-seed="44">
             <div class="stage">
               <div class="at-rise fit" style="--fit-max: 400px; --ay: 24px; left: 50%; transform: translateX(-50%);">
@@ -374,8 +374,8 @@
   <section class="section ground-inverse" id="architecture" style="--h: 1" data-moment="line-carries-colour" data-moment-opts='{"from":"surface"}' aria-labelledby="arch-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="arch-h">GhostMask central gateway boundary</h2>
-        <p class="measure">All model-bound traffic passes through the central gateway. Local token values and screenshots stay in your browser.</p>
+        <h2 id="arch-h">Central gateway trust boundary</h2>
+        <p class="measure">All model requests pass through the central gateway. Raw screenshots and local token values are never sent to the model.</p>
       </div>
       <div class="panel">
         <div class="dg" data-icon-base="assets/icons/" data-diagram='{
@@ -399,8 +399,8 @@
   <section class="section ground-surface" id="facts" style="--h: 1" aria-labelledby="facts-h">
     <div class="wrap">
       <div class="section-head">
-        <h2 id="facts-h">GhostMask local model adapters. <span class="muted">No cloud provider is integrated.</span></h2>
-        <p class="measure">Choose the deterministic simulator for testing or point the gateway at a local Ollama or LM Studio instance.</p>
+        <h2 id="facts-h">Verified local execution. <span class="muted">Zero cloud model dependencies.</span></h2>
+        <p class="measure">Run deterministic checks with the built-in simulator or connect directly to a local Ollama or LM Studio server.</p>
       </div>
       <div class="grid" data-moment="counter-rolls">
         <div class="span-3"><p class="t-stat">0</p><p class="t-small">cloud providers integrated</p></div>
@@ -422,16 +422,16 @@
       <div class="grid">
         <div class="span-6">
           <div class="section-head">
-            <h2 id="install-h">Install GhostMask locally</h2>
-            <p class="measure">Requires Node 22+ and Chrome. Build the unpacked extension and click the toolbar action on your active tab.</p>
+            <h2 id="install-h">Launch the local demo</h2>
+            <p class="measure">Requires Node 22+ and Chrome. Build the unpacked extension, start the synthetic portal, and click the toolbar icon on the demo tab.</p>
           </div>
           <ul class="rows">
-            <li><span class="rows__key">1. Build release</span><span class="rows__value gm-code">npm ci &amp;&amp; npm run build</span></li>
-            <li><span class="rows__key">2. Start demo</span><span class="rows__value gm-code">npm run demo</span></li>
-            <li><span class="rows__key">3. Load unpacked</span><span class="rows__value">chrome://extensions &rarr; dist</span></li>
-            <li><span class="rows__key">4. Pull Ollama</span><span class="rows__value gm-code">ollama pull qwen3:0.6b</span></li>
-            <li><span class="rows__key">5. Grant access</span><span class="rows__value">Click toolbar icon on tab</span></li>
-            <li><span class="rows__key">6. Review field values</span><span class="rows__value">Approve the values you choose to insert</span></li>
+            <li><span class="rows__key">1. Build extension</span><span class="rows__value gm-code">cd GhostMask-Final &amp;&amp; npm ci &amp;&amp; npm run build</span></li>
+            <li><span class="rows__key">2. Start portal</span><span class="rows__value gm-code">npm run demo</span></li>
+            <li><span class="rows__key">3. Load unpacked</span><span class="rows__value">chrome://extensions &rarr; dist/</span></li>
+            <li><span class="rows__key">4. Optional Ollama</span><span class="rows__value gm-code">ollama pull qwen3:0.6b</span></li>
+            <li><span class="rows__key">5. Grant tab access</span><span class="rows__value">Click toolbar icon on http://127.0.0.1:4173</span></li>
+            <li><span class="rows__key">6. Review &amp; insert</span><span class="rows__value">Inspect masks, approve values, verify receipts</span></li>
           </ul>
         </div>
         <div class="span-6 start-7">

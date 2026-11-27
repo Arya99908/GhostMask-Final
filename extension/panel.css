@@ -512,6 +512,14 @@ textarea:disabled {
   overflow-wrap: anywhere;
 }
 
+.hint-warn {
+  color: var(--local-ink);
+  background: var(--local-bg);
+  border: 1px solid var(--local-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+}
+
 .inline-hint {
   display: flex;
   align-items: flex-start;

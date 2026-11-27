@@ -241,3 +241,97 @@ test("panel batch values stay staged until review, proposal, and execute", async
     await context.close();
   }
 });
+
+test("selective mode preserves upgraded demo portal policy while masking secrets and guiding paused/locked states", async () => {
+  const ext = resolve("output/test-extension");
+  const context = await chromium.launchPersistentContext("", {
+    channel: "chromium",
+    headless: true,
+    args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
+  });
+  try {
+    const worker =
+      context.serviceWorkers()[0] ??
+      (await context.waitForEvent("serviceworker"));
+    const id = new URL(worker.url()).host;
+    const page = await context.newPage();
+    await page.goto("http://127.0.0.1:4173");
+    await page.screenshot({
+      path: "output/playwright/demo-portal.png",
+      fullPage: true,
+    });
+    const opened = context.waitForEvent("page");
+    await worker.evaluate(async (url) => {
+      await chrome.windows.create({
+        url,
+        type: "popup",
+        width: 450,
+        height: 900,
+      });
+    }, `chrome-extension://${id}/panel.html`);
+    const panel = await opened;
+    await panel.setViewportSize({ width: 390, height: 844 });
+    await panel.locator("#profile").selectOption("reviewed");
+    await panel.locator("#start").click();
+    await page.bringToFront();
+    await panel.locator("#capture").dispatchEvent("click");
+    await expect(panel.locator("#status")).toContainText("Capture ready");
+    await expect(panel.locator("#sanitized-text")).toContainText(
+      "Public reimbursement policy",
+    );
+    await expect(panel.locator("#sanitized-text")).not.toContainText(
+      "SYNTH-PRIVATE-NOTE-44",
+    );
+    await expect(panel.locator("#sanitized-text")).not.toContainText(
+      "taylor@example.test",
+    );
+    expect(await panel.locator("#payload").inputValue()).not.toContain(
+      "data:image/png",
+    );
+    await panel.locator("#target").selectOption("field-3");
+    await expect(panel.locator("#target-hint")).toBeVisible();
+    await expect(panel.locator("#approve")).toBeDisabled();
+    await panel.locator("#target").selectOption("field-1");
+    await panel.locator("#value").fill("Judge Demo Name");
+    await expect(panel.locator("#approve")).toBeEnabled();
+    await panel.locator("#approve").click();
+    await expect(panel.locator("#status")).toContainText(
+      "One local insertion approved",
+    );
+    await panel.locator("#target").selectOption("field-2");
+    await expect(panel.locator("#target-hint")).toBeHidden();
+    await panel.locator("#value").fill("judge@example.test");
+    await expect(panel.locator("#approve")).toBeEnabled();
+    await panel.locator("#approve").click();
+    await expect(panel.locator("#grants")).toContainText("field-1, field-2");
+    await panel.locator("#review").click();
+    await panel.locator("#propose").click();
+    await expect(panel.locator("#proposal")).toContainText(
+      "field-1, field-2",
+    );
+    await page.bringToFront();
+    await panel.locator("#execute").dispatchEvent("click");
+    await expect(panel.locator("#status")).toContainText(
+      "Insertion verified locally",
+    );
+    await expect(page.locator("[name=contactName]")).toHaveValue(
+      "Judge Demo Name",
+    );
+    await expect(page.locator("[name=email]")).toHaveValue("judge@example.test");
+    await panel.screenshot({
+      path: "output/playwright/selective-demo-panel.png",
+      fullPage: true,
+    });
+    await panel.locator("#pause").click();
+    await expect(panel.locator("#action-guidance")).toContainText("Resume");
+    await expect(panel.locator("#capture")).toBeDisabled();
+    await expect(panel.locator("#resume")).toHaveClass(/btn-primary/);
+    expect(
+      await panel.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBeTruthy();
+  } finally {
+    await context.close();
+  }
+});

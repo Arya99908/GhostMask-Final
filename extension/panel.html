@@ -450,7 +450,7 @@
           <span class="step" aria-hidden="true">3</span>
           <div class="section-title-wrap">
             <h2 id="actions-heading">Safe Form Assistance</h2>
-            <p class="section-sub">
+            <p id="actions-sub" class="section-sub">
               Approve field values locally, review the exact payload, then
               insert safely.
             </p>
@@ -492,6 +492,7 @@
             </div>
           </div>
           <div id="batch-fields" class="batch-list"></div>
+          <p id="batch-lock-hint" class="hint hint-warn" hidden></p>
           <button
             id="batch-autofill-btn"
             class="btn-primary full-width"
@@ -519,6 +520,7 @@
           <div class="form-group">
             <label for="target">Destination field</label>
             <select id="target" disabled></select>
+            <p id="target-hint" class="hint hint-warn" hidden></p>
           </div>
           <div class="form-group">
             <label for="value">Value to insert (kept in memory)</label>

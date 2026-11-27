@@ -79,6 +79,7 @@ Choose Selective masking and the Summarize task. Capture, inspect both outputs, 
 - [Architecture and threat model](docs/implementation/ARCHITECTURE.md)
 - [Version 0.2 scope and measured results](docs/implementation/V2_RELEASE_REPORT.md)
 - [Panel presentation and deployment](docs/implementation/PRESENTATION_RELEASE.md)
+- [3-minute judge demo script and Q&A](docs/implementation/JUDGE_DEMO_SCRIPT.md)
 - [Roadmap status](docs/implementation/ROADMAP_CHECKLIST.md)
 - [Agent tasks](docs/implementation/AGENT_TASKS.md)
 - [Skills actually used](docs/implementation/SKILL_USAGE.md)

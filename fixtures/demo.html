@@ -1,1 +1,283 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Synthetic reimbursement request</title><style>body{font:18px system-ui;max-width:760px;margin:40px auto;padding:24px;color:#18334c;background:#f5f8fc}label{display:block;margin:18px 0}input,textarea{display:block;font:inherit;padding:10px;width:90%;border:1px solid #8097ac;border-radius:5px}aside{padding:16px;background:#ffe7d9}button{padding:12px;margin:16px 0}</style><h1>Reimbursement request</h1><p>Synthetic test page. Nothing is submitted.</p><form onsubmit="event.preventDefault()"><label>Contact name<input name="contactName" value="Taylor Example"></label><label>Contact email<input name="email" type="email"></label><label>Message<textarea name="message"></textarea></label></form><aside id="private-note">Private note: SYNTH-PRIVATE-NOTE-44<br>Existing email: taylor@example.test</aside><button id="dynamic" onclick="document.querySelector('#new').textContent='Added private value: SYNTH-DYNAMIC-99'">Add private content</button><div id="new"></div><p id="status">Use GhostMask to insert a synthetic email. The website itself can see inserted data.</p></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Synthetic Reimbursement Portal — GhostMask Demo</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 28px 20px;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        color: #0f172a;
+        background: #f1f5f9;
+      }
+      .shell {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 20px;
+        background: #0b0e14;
+        color: #f8fafc;
+        border-radius: 12px;
+        margin-bottom: 18px;
+      }
+      .brand-title {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .brand-sub {
+        margin: 2px 0 0;
+        font-size: 13px;
+        color: #cbd5e1;
+      }
+      .pill {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #1e293b;
+        color: #e2e8f0;
+        border: 1px solid #334155;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12px;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1.45fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      @media (max-width: 760px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 17px;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .lead {
+        margin: 0 0 16px;
+        font-size: 13.5px;
+        color: #475569;
+      }
+      .policy-box {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 3px solid #1f44e8;
+        border-radius: 8px;
+        padding: 12px 14px;
+        margin-bottom: 16px;
+        font-size: 13.5px;
+        color: #1e293b;
+      }
+      .policy-box strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #0f172a;
+      }
+      form {
+        display: grid;
+        gap: 14px;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #1e293b;
+      }
+      input,
+      textarea {
+        display: block;
+        width: 100%;
+        margin-top: 6px;
+        padding: 10px 12px;
+        font: inherit;
+        font-size: 14px;
+        color: #0f172a;
+        background: #ffffff;
+        border: 1px solid #94a3b8;
+        border-radius: 8px;
+      }
+      textarea {
+        min-height: 76px;
+        resize: vertical;
+      }
+      .form-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 4px;
+      }
+      .submit-note {
+        margin: 0;
+        font-size: 12px;
+        color: #64748b;
+      }
+      .sidebar {
+        display: grid;
+        gap: 16px;
+      }
+      aside#private-note {
+        background: #fff7ed;
+        border: 1px solid #fdba74;
+        border-left: 4px solid #ea580c;
+        border-radius: 12px;
+        padding: 16px 18px;
+        color: #7c2d12;
+        font-size: 13.5px;
+      }
+      .note-title {
+        display: block;
+        font-weight: 700;
+        margin-bottom: 6px;
+        color: #9a3412;
+      }
+      .dynamic-card {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 18px;
+      }
+      .dynamic-card h3 {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .dynamic-card p {
+        margin: 0 0 12px;
+        font-size: 13px;
+        color: #475569;
+      }
+      button#dynamic {
+        width: 100%;
+        padding: 10px 14px;
+        font: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #ffffff;
+        background: #1f44e8;
+        border: 1px solid #1f44e8;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      #new {
+        margin-top: 10px;
+        font-family: ui-monospace, Menlo, Consolas, monospace;
+        font-size: 12.5px;
+        color: #991b1b;
+      }
+      #status {
+        margin: 16px 0 0;
+        padding: 10px 14px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #065f46;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <div>
+          <h1 class="brand-title">Reimbursement request</h1>
+          <p class="brand-sub">Synthetic test page. Nothing is submitted.</p>
+        </div>
+        <span class="pill">LOCAL SYNTHETIC PORTAL</span>
+      </header>
+
+      <div class="layout">
+        <section class="card" aria-labelledby="form-title">
+          <h2 id="form-title">Expense Claim Form</h2>
+          <p class="lead">
+            Approve synthetic contact values in GhostMask and verify insertion locally.
+          </p>
+
+          <div class="policy-box">
+            <strong>Public reimbursement policy</strong>
+            Travel and meal receipts under $150 are eligible within 30 days.
+            No real credentials or payment details belong on this test page.
+          </div>
+
+          <form onsubmit="event.preventDefault()">
+            <label>
+              Contact name
+              <input name="contactName" value="Taylor Example" />
+            </label>
+            <label>
+              Contact email
+              <input
+                name="email"
+                type="email"
+                placeholder="approved@example.test"
+              />
+            </label>
+            <label>
+              Message
+              <textarea
+                name="message"
+                placeholder="Optional expense summary"
+              ></textarea>
+            </label>
+            <div class="form-foot">
+              <p class="submit-note">
+                GhostMask inserts locally and never clicks Submit.
+              </p>
+            </div>
+          </form>
+
+          <p id="status">
+            Use GhostMask to insert a synthetic email. The website itself can see inserted data.
+          </p>
+        </section>
+
+        <div class="sidebar">
+          <aside id="private-note">
+            <span class="note-title">Sensitive HR Sidebar</span>
+            Private note: SYNTH-PRIVATE-NOTE-44<br />
+            Existing email: taylor@example.test
+          </aside>
+
+          <section class="dynamic-card">
+            <h3>Dynamic DOM Test</h3>
+            <p>
+              Trigger a live page mutation after capture to test GhostMask's
+              fail-closed stale-capture guard.
+            </p>
+            <button
+              id="dynamic"
+              type="button"
+              onclick="document.querySelector('#new').textContent='Added private value: SYNTH-DYNAMIC-99'"
+            >
+              Add private content
+            </button>
+            <div id="new"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -143,7 +143,7 @@ async function refreshTabs() {
       tab.append(
         option(
           String(candidate.id),
-          `Tab ${candidate.id}: ${url.origin}${candidate.active ? " (active)" : ""}`,
+          `Tab ${candidate.id} · ${url.origin}${candidate.active ? " (active)" : ""}`,
         ),
       );
     } catch {
@@ -286,13 +286,14 @@ function render() {
     currentConfigSnapshot() !== activeConfigSnapshot;
   element("config-dirty").hidden = !isDirty;
 
+  const isPaused = view?.state === "paused";
   startBtn.disabled = busy || !tab.value;
-  captureBtn.disabled = busy || !ready || isDirty;
+  captureBtn.disabled = busy || !ready || isDirty || isPaused;
   const startNeedsFocus = !view || view.state === "aborted" || isDirty;
   startBtn.classList.toggle("btn-primary", startNeedsFocus);
   startBtn.classList.toggle("quiet", !startNeedsFocus);
-  captureBtn.classList.toggle("btn-primary", !startNeedsFocus);
-  captureBtn.classList.toggle("quiet", startNeedsFocus);
+  captureBtn.classList.toggle("btn-primary", !startNeedsFocus && !isPaused && !hasCapture);
+  captureBtn.classList.toggle("quiet", startNeedsFocus || isPaused || hasCapture);
 
   const actionGuidance = element("action-guidance");
   actionGuidance.textContent = busy
@@ -301,11 +302,13 @@ function render() {
       ? "Click Refresh and choose an open webpage, then click Start fresh task. Capture unlocks after the task starts."
       : isDirty
         ? "Settings changed. Click Start fresh task to apply them before capturing."
-        : !ready
-          ? "Click Start fresh task. Capture will be enabled when the task is ready."
-          : !hasCapture
-            ? "Task ready. Keep the selected webpage active, then capture it."
-            : "Page captured. Review the image and text below before continuing.";
+        : isPaused
+          ? "Task paused. Click Resume below to continue, or Start fresh task to reset."
+          : !ready
+            ? "Click Start fresh task. Capture will be enabled when the task is ready."
+            : !hasCapture
+              ? "Task ready. Keep the selected webpage active, then capture it."
+              : "Page captured. Review the image and text below before continuing.";
 
   button("refresh-tabs").disabled = busy;
   button("grant-access").disabled = busy;
@@ -318,7 +321,10 @@ function render() {
   element<HTMLFieldSetElement>("categories").disabled = busy;
   exclusions.disabled = busy || !ready;
   button("pause").disabled = !ready;
-  button("resume").disabled = busy || view?.state !== "paused";
+  const resumeBtn = button("resume");
+  resumeBtn.disabled = busy || !isPaused;
+  resumeBtn.classList.toggle("btn-primary", !busy && isPaused);
+  resumeBtn.classList.toggle("quiet", busy || !isPaused);
   button("abort").disabled = !view || view.state === "aborted";
   button("clear").disabled = busy || !view;
 
@@ -538,6 +544,21 @@ function render() {
     });
   }
 
+  const hasLockedCategoryField = Boolean(
+    view?.fields?.some(
+      (f) =>
+        !activeAllowed.includes(f.category) &&
+        f.category !== "secret" &&
+        ["text", "email", "tel", "textarea", "select"].includes(f.kind),
+    ),
+  );
+  const batchLockHint = element("batch-lock-hint");
+  batchLockHint.hidden = !hasLockedCategoryField;
+  if (hasLockedCategoryField) {
+    batchLockHint.textContent =
+      "Some fields are locked by Step 1 Allowed Field Categories (open Advanced Settings to adjust).";
+  }
+
   const hasSelectedBatchValue = Array.from(
     batchFields.querySelectorAll<HTMLElement>(".batch-row"),
   ).some((row) => {
@@ -551,11 +572,50 @@ function render() {
   });
   batchBtn.disabled = busy || !ready || !hasSelectedBatchValue;
 
+  const isSummarize = selectedPurpose === "summarize-page";
+  element("actions-heading").textContent = isSummarize
+    ? "Reviewed Summary & Audit"
+    : "Safe Form Assistance";
+  element("actions-sub").textContent = isSummarize
+    ? "Review the exact sanitized payload, request a local summary, and export files."
+    : "Approve field values locally, review the exact payload, then insert safely.";
+
+  const selectedIndex = /^field-[1-9]\d{0,2}$/.test(target.value)
+    ? Number(target.value.slice(6)) - 1
+    : -1;
+  const selectedField =
+    selectedIndex >= 0 ? view?.fields[selectedIndex] : undefined;
+  const selectedMasked = Boolean(
+    selectedField && manualMasks.some((m) => rectIntersects(m, selectedField.rect)),
+  );
+  const selectedPermitted = Boolean(
+    selectedField &&
+      activeAllowed.includes(selectedField.category) &&
+      selectedField.category !== "secret" &&
+      ["text", "email", "tel", "textarea", "select"].includes(
+        selectedField.kind,
+      ),
+  );
+  const selectedLocked = Boolean(
+    selectedField && (selectedMasked || !selectedPermitted),
+  );
+  const targetHint = element("target-hint");
+  if (ready && hasCapture && selectedField && selectedLocked) {
+    targetHint.hidden = false;
+    targetHint.textContent = selectedMasked
+      ? "This field is masked — remove the mask to insert into it."
+      : `Locked by Step 1 Allowed Field Categories (${selectedField.category}). Enable it in Advanced Settings to fill.`;
+  } else {
+    targetHint.hidden = true;
+    targetHint.textContent = "";
+  }
+
   target.disabled = busy || !ready || !target.options.length;
-  localValue.disabled = target.disabled;
-  button("toggle-value-visibility").disabled = target.disabled;
-  button("approve").disabled = target.disabled;
-  element("insertion-controls").hidden = selectedPurpose === "summarize-page";
+  localValue.disabled = target.disabled || selectedLocked;
+  button("toggle-value-visibility").disabled = localValue.disabled;
+  button("approve").disabled =
+    target.disabled || selectedLocked || !localValue.value.trim();
+  element("insertion-controls").hidden = isSummarize;
   element("grants").textContent = view?.grants.length
     ? `Approved for local use: ${view.grants.map((g) => g.target).join(", ")}.`
     : "No insertion approved.";
@@ -563,7 +623,7 @@ function render() {
   element<HTMLTextAreaElement>("payload").value = view?.payload ?? "";
   button("copy-payload").disabled = !view?.payload;
   element("payload-id").textContent = view?.payloadId
-    ? `Payload ${view.payloadId}. ${view.route === "simulator" ? "Simulator only; no network request." : `Reviewed request to local ${view.route === "ollama" ? "Ollama" : "LM Studio"}.`}`
+    ? `Payload ${view.payloadId}. ${view.route === "simulator" ? "Simulator only; no network request or screenshot sent." : `Reviewed request to local ${view.route === "ollama" ? "Ollama" : "LM Studio"}.`}`
     : "No payload ready.";
 
   element("payload-summary").hidden = !view?.payloadId;
@@ -577,16 +637,24 @@ function render() {
     );
   }
 
-  button("review").disabled =
+  const reviewBtn = button("review");
+  const proposeBtn = button("propose");
+  reviewBtn.disabled =
     busy || !ready || !view?.payloadId || !!view?.sent;
-  button("review").textContent = reviewedId
+  reviewBtn.textContent = reviewedId
     ? "Payload reviewed"
     : "I reviewed this payload";
-  button("propose").disabled = busy || !ready || !reviewedId || !!view?.sent;
-  button("propose").textContent =
-    selectedPurpose === "summarize-page"
-      ? "Ask for page summary"
-      : "Ask for action proposal";
+  const canReviewNext = !reviewBtn.disabled && !reviewedId;
+  reviewBtn.classList.toggle("btn-primary", canReviewNext);
+  reviewBtn.classList.toggle("quiet", !canReviewNext);
+
+  proposeBtn.disabled = busy || !ready || !reviewedId || !!view?.sent;
+  proposeBtn.textContent = isSummarize
+    ? "Ask for page summary"
+    : "Ask for action proposal";
+  const canProposeNext = !proposeBtn.disabled && !view?.proposal;
+  proposeBtn.classList.toggle("btn-primary", canProposeNext);
+  proposeBtn.classList.toggle("quiet", !canProposeNext);
   for (const id of ["export-image", "export-text", "export-receipt"])
     button(id).disabled = busy || !ready || !reviewedId;
 
@@ -779,11 +847,12 @@ button("grant-access").addEventListener("click", () => {
   }, "Access granted. Select the page, start a fresh task, then capture it.");
 });
 
-for (const control of [tab, profile, purpose, route, ocr]) {
+for (const control of [tab, profile, purpose, route, ocr, target]) {
   control.addEventListener("change", () => render());
 }
 element("categories").addEventListener("change", () => render());
 model.addEventListener("input", () => render());
+localValue.addEventListener("input", () => render());
 
 route.addEventListener("change", () => {
   element("route-check-status").hidden = true;
@@ -920,10 +989,9 @@ button("capture").addEventListener("click", () => {
 button("toggle-value-visibility").addEventListener("click", () => {
   const show = localValue.type === "password";
   localValue.type = show ? "text" : "password";
-  button("toggle-value-visibility").setAttribute(
-    "aria-label",
-    show ? "Hide value" : "Show value",
-  );
+  const toggleBtn = button("toggle-value-visibility");
+  toggleBtn.setAttribute("aria-label", show ? "Hide value" : "Show value");
+  toggleBtn.setAttribute("aria-pressed", String(show));
 });
 
 localValue.addEventListener("keydown", (event) => {

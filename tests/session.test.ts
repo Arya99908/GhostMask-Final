@@ -332,3 +332,54 @@ test("multi-field batch approval fills each approved field and consumes its gran
     2,
   );
 });
+test("sequential single-field approvals preserve earlier grants across execute", async () => {
+  let state = structuredClone(identity);
+  const inserted: Record<string, string> = {};
+  const multiBrowser: BrowserPort = {
+    current: async () => structuredClone(state),
+    capture: async () => ({
+      identity: structuredClone(state),
+      capturedAt: Date.now(),
+      image: "data:image/png;base64,RAWSECRET",
+      text: "test form",
+      fields: [
+        {
+          key: "name-key",
+          kind: "text",
+          category: "contact",
+          value: "",
+          label: "Full Name",
+          rect: { x: 0, y: 0, width: 100, height: 20 },
+        },
+        {
+          key: "email-key",
+          kind: "email",
+          category: "contact",
+          value: "",
+          label: "Email Address",
+          rect: { x: 0, y: 30, width: 100, height: 20 },
+        },
+      ],
+      masks: [],
+      unsupported: [],
+    }),
+    insert: async (_i, key, value) => {
+      inserted[key] = value;
+      state.generation++;
+      return true;
+    },
+  };
+  const s = new Session(multiBrowser, 1, "simulator", ["contact"], raster);
+  await s.capture();
+  await s.approve("field-1", "Taylor Example");
+  await s.approve("field-2", "taylor@example.test");
+  assert.equal(s.view().grants.length, 2);
+  assert.ok(!s.view().payload.includes("Taylor Example"));
+  assert.ok(!s.view().payload.includes("taylor@example.test"));
+  s.review(s.view().payloadId);
+  const proposal = await s.propose();
+  assert.equal(proposal.type, "batch_insert");
+  await s.execute();
+  assert.equal(inserted["name-key"], "Taylor Example");
+  assert.equal(inserted["email-key"], "taylor@example.test");
+});

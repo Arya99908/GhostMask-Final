@@ -50,3 +50,23 @@ test("oversized streaming model output is cancelled before buffering the full re
   assert.equal(cancelled, true);
   assert.ok(chunks < 20);
 });
+test("simulator wire preview excludes raw base64 screenshot image", () => {
+  const g = new Gateway();
+  const t = g.issue(
+    {
+      version: 1,
+      task: "t",
+      capture: "c",
+      purpose: "fill-approved-fields",
+      text: "Public policy text",
+      fields: [],
+      grants: [],
+      image: "data:image/png;base64,SENSITIVE-LOCAL-PNG",
+      coverage: "reviewed-selective",
+    },
+    "simulator",
+  );
+  assert.ok(!t.wire.includes("SENSITIVE-LOCAL-PNG"));
+  assert.ok(!t.wire.includes("data:image/png"));
+  assert.ok(t.wire.includes("Public policy text"));
+});

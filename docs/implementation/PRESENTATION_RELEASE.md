@@ -4,9 +4,9 @@ Verified: 27 November 2026.
 
 ## Public materials
 
-- Landing page: [ghostmask-final-landing.vercel.app](https://ghostmask-final-landing.vercel.app)
+- Landing page: [ghostmask-final-landing.vercel.app](https://ghostmask-final-landing.vercel.app) (local source in `landing/`)
 - Source repository: [Arya99908/GhostMask-Final](https://github.com/Arya99908/GhostMask-Final)
-- Editable six-slide deck with speaker notes: [GhostMask-Panel-Presentation.pptx](../../presentation/GhostMask-Panel-Presentation.pptx)
+- Live 3-minute judge walkthrough and Q&A: [JUDGE_DEMO_SCRIPT.md](JUDGE_DEMO_SCRIPT.md)
 
 The landing page is a separate static site. It introduces GhostMask and links to the source; it does not host the Chrome extension, a model, or a backend.
 
@@ -28,11 +28,10 @@ The extension uses `activeTab` for temporary access to the page opened from the 
 
 ## Verification record
 
-- `npm run verify`: TypeScript check and build passed; 42 code tests passed; 5 Chromium browser flows passed; the reserved frozen evaluation remained skipped.
-- `python3 -m unittest discover tests`: 8 passed.
-- `python3 scripts/fixture_manifest.py --check`: passed with a bit-for-bit manifest match.
-- Production landing smoke check: HTTP 200 for the page, logo, and favicon; six page sections; 41 browser requests, all same-origin; no failed requests, console errors, or page errors. The menu opened at 390 px without horizontal overflow.
-- The presentation deck contains six rendered and inspected slides. Its panel image is a Playwright screenshot, not a claim that the managed Chrome profile has GhostMask installed.
+- `npm run verify`: TypeScript check and extension build passed; 44 unit tests and 6 Chromium browser flows passed; landing build passed. The reserved frozen evaluation remained skipped.
+- `python3 -m unittest discover tests`: 8 checks passed.
+- `python3 scripts/fixture_manifest.py --check`: Passed with a bit-for-bit manifest match.
+- `npm run package`: Produces a deterministic local release ZIP (`release/ghostmask-0.2.0.zip`) without test harness files or broad host permissions.
 
 ## Scope and limits
 

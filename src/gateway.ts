@@ -101,7 +101,11 @@ export class Gateway {
           };
     const wire =
       route === "simulator"
-        ? JSON.stringify(snapshot)
+        ? JSON.stringify({
+            ...snapshot,
+            image: undefined,
+            text: snapshot.text?.slice(0, 8000),
+          })
         : route === "ollama"
           ? JSON.stringify({
               model,

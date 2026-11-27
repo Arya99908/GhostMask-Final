@@ -49,6 +49,38 @@ export class TokenStore {
     this.#entries.delete(token);
     return e.value;
   }
+  revoke(token: string) {
+    const e = this.#entries.get(token);
+    if (!e) return;
+    clearTimeout(e.timer);
+    this.#entries.delete(token);
+  }
+  reissue(
+    token: string,
+    scope: TokenScope,
+    nextVersion: number,
+    now = Date.now(),
+  ): string | undefined {
+    const e = this.#entries.get(token);
+    if (
+      !e ||
+      now >= e.expires ||
+      Object.keys(e.scope).some(
+        (k) => e.scope[k as keyof TokenScope] !== scope[k as keyof TokenScope],
+      )
+    )
+      return undefined;
+    const remaining = Math.max(1, e.expires - now);
+    const value = e.value;
+    clearTimeout(e.timer);
+    this.#entries.delete(token);
+    return this.issue(
+      value,
+      { ...scope, version: nextVersion },
+      remaining,
+      now,
+    );
+  }
   clear() {
     for (const e of this.#entries.values()) clearTimeout(e.timer);
     this.#entries.clear();

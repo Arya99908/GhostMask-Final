@@ -238,12 +238,22 @@ export class Session {
       this.#purpose !== "fill-approved-fields"
     )
       throw new SafeError("POLICY_DENIED");
-    if (this.#privacy.profile === "reviewed") {
-      await this.configurePrivacy({
-        privateTerms: [...new Set([...this.#privacy.privateTerms, value])],
-      });
+    if (typeof value !== "string" || !value || value.length > 4096)
+      throw new SafeError("TOKEN_DENIED");
+    if (
+      this.#privacy.profile === "reviewed" &&
+      !this.#privacy.privateTerms.includes(value)
+    ) {
+      await this.#applyPrivacy(
+        {
+          privateTerms: [...this.#privacy.privateTerms, value],
+        },
+        true,
+      );
       this.#check();
     }
+    const previous = this.#grants.find((g) => g.target === target);
+    if (previous) this.#tokens.revoke(previous.token);
     const token = this.#tokens.issue(value, this.#scope(f.key));
     this.#grants = this.#grants.filter((g) => g.target !== target);
     this.#grants.push({ target, token });
@@ -479,6 +489,14 @@ export class Session {
       Pick<DisclosureOptions, "privateTerms" | "manualMasks" | "blockedBlocks">
     >,
   ) {
+    return this.#applyPrivacy(patch, false);
+  }
+  async #applyPrivacy(
+    patch: Partial<
+      Pick<DisclosureOptions, "privateTerms" | "manualMasks" | "blockedBlocks">
+    >,
+    preserveGrants: boolean,
+  ) {
     return this.#guard(async () => {
       const epoch = this.#epoch;
       const o = this.#observation;
@@ -490,8 +508,12 @@ export class Session {
       )
         throw new SafeError("INVALID_INPUT");
       this.#invalidate();
-      this.#tokens.clear();
-      this.#grants = [];
+      const prevVersion = this.#version;
+      const priorGrants = preserveGrants ? [...this.#grants] : [];
+      if (!preserveGrants) {
+        this.#tokens.clear();
+        this.#grants = [];
+      }
       this.#version++;
       const privacy = { ...this.#privacy, ...structuredClone(patch) };
       if (
@@ -509,6 +531,30 @@ export class Session {
       if (!sameIdentity(o.identity, await this.browser.current(this.tabId)))
         throw new SafeError("STALE_CAPTURE");
       this.#check(epoch);
+      if (preserveGrants) {
+        const nextGrants: { target: string; token: string }[] = [];
+        for (const grant of priorGrants) {
+          const f = this.#field(grant.target);
+          if (privacy.manualMasks.some((r) => rectIntersects(r, f.rect))) {
+            this.#tokens.revoke(grant.token);
+            continue;
+          }
+          const nextToken = this.#tokens.reissue(
+            grant.token,
+            {
+              task: this.#task,
+              origin: o.identity.origin,
+              document: o.identity.documentId,
+              field: f.key,
+              version: prevVersion,
+            },
+            this.#version,
+          );
+          if (nextToken)
+            nextGrants.push({ target: grant.target, token: nextToken });
+        }
+        this.#grants = nextGrants;
+      }
       this.#privacy = privacy;
       this.#image = prepared.image;
       this.#disclosure = prepared.disclosure;
