@@ -29,4 +29,5 @@ Official Chrome and Playwright documentation was queried through Context7 for ca
 | Skill/source | Applied guidance | Validation |
 |---|---|---|
 | Vercel deployments and CI/CD | Checked project scope, built a static landing output, and deployed only `landing/` | Production URL opened successfully; desktop and mobile browser smoke checks reported no missing assets, page errors, console errors, or third-party requests |
+| Vercel access-protected deployment | Codex verified the protected production landing URL through the authenticated CLI request path | HTTP 200; updated hero and gateway copy confirmed; deployment protection remained enabled |
 | Presentations | Created a six-slide editable PPTX with speaker notes, an actual panel screenshot, accurate scope limits, and a demo run sheet | Rendered and inspected every slide; package and layout validation passed |

@@ -32,6 +32,7 @@ The extension uses `activeTab` for temporary access to the page opened from the 
 - `python3 -m unittest discover tests`: 8 checks passed.
 - `python3 scripts/fixture_manifest.py --check`: Passed with a bit-for-bit manifest match.
 - `npm run package`: Produces a deterministic local release ZIP (`release/ghostmask-0.2.0.zip`) without test harness files or broad host permissions.
+- Production landing deployment from commit `3940d09` is Ready. An authenticated request to the production URL returned HTTP 200 and confirmed the updated hero and gateway copy.
 
 ## Scope and limits
 
